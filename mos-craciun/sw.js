@@ -1,7 +1,7 @@
 // Service worker: aplicația merge și fără internet după prima deschidere.
-const CACHE = "mos-craciun-v1";
+const CACHE = "mos-craciun-v3";
 const ASSETS = [
-  "./", "./index.html", "./style.css", "./app.js", "./route.js",
+  "./", "./index.html", "./style.css", "./app.js", "./route.js", "./hq.js", "./data/earth-day.jpg", "./data/earth-night.jpg",
   "./lib/d3.min.js", "./lib/topojson-client.min.js", "./data/countries-50m.json",
   "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-180.png",
 ];

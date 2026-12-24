@@ -17,6 +17,7 @@
 </head>
 <body>
   <canvas id="stars"></canvas>
+  <canvas id="earth"></canvas>
   <canvas id="globe"></canvas>
 
   <!-- Sania, renii și Moș Crăciun -->
@@ -132,7 +133,7 @@
   </div>
 
   <header id="title">
-    <h1><span class="emo">🎅</span> <span class="grad">Pe urmele lui Moș Crăciun</span></h1>
+    <h1><span class="emo">🎅</span> <span class="grad">Centrul de urmărire a lui Moș Crăciun</span></h1>
     <p id="subtitle">Ajunul Crăciunului</p>
   </header>
 
@@ -154,8 +155,12 @@
     </div>
 
     <div class="grid2">
-      <div class="card"><span class="small">🛷 Distanță parcursă</span><b id="km">0 km</b></div>
-      <div class="card"><span class="small">⚡ Viteză</span><b id="speed">0 km/h</b></div>
+      <div class="card"><span class="small">Distanță</span><b id="km">0 km</b></div>
+      <div class="card"><span class="small">Viteză</span><b id="speed">0 km/h</b></div>
+      <div class="card extra"><span class="small">Altitudine</span><b id="alt">0 m</b></div>
+      <div class="card extra"><span class="small">Direcție</span><b id="heading">—</b></div>
+      <div class="card extra"><span class="small">Latitudine</span><b id="lat">—</b></div>
+      <div class="card extra"><span class="small">Longitudine</span><b id="lon">—</b></div>
     </div>
 
     <div id="home" class="card home"></div>
@@ -166,13 +171,21 @@
 
   <div id="banner" hidden></div>
 
+  <div id="radarBox">
+    <div id="sensors"><i>●</i> Radar &nbsp;<i>●</i> Satelit<br><i>●</i> Infraroșu: nasul lui Rudolph</div>
+    <canvas id="radar" style="position:static;height:auto" aria-label="Radar cu orașele din jurul saniei"></canvas>
+  </div>
+  <ol id="radio" aria-live="polite"></ol>
+
   <footer id="bar">
     <div id="progress"><div id="progressFill"></div><div id="homeMark" title="Acasă"></div></div>
     <div id="controls">
       <span id="clock"></span>
+      <span id="credit">Imagini Pământ: NASA</span>
       <span id="modeTag" hidden></span>
       <button id="btnLive" title="Ora reală (L)">🕒 Live</button>
       <button id="btnSim" title="Simulare rapidă (S)">▶ Simulare</button>
+      <button id="btnFollow" title="Urmărește sania (U)">🎯 Urmărire</button>
       <button id="btnZoomOut" title="Micșorează (-)">－</button>
       <button id="btnZoomIn" title="Mărește (+)">＋</button>
       <button id="btnSnow" title="Zăpadă (Z)">❄</button>
@@ -185,6 +198,7 @@
   <script src="lib/d3.min.js"></script>
   <script src="lib/topojson-client.min.js"></script>
   <script src="route.js"></script>
+  <script src="hq.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

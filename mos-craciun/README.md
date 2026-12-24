@@ -28,3 +28,5 @@ Tracker de Moș Crăciun în stilul NORAD: glob real (hărți Natural Earth), sa
 - `?zapada=0` – fără zăpadă · `?zoom=1.5` – glob mai mare.
 
 Ruta se editează în `route.js`. Dacă modifici fișiere după publicare, schimbă `CACHE` din `sw.js` (ex. `mos-craciun-v2`) ca să se actualizeze și pe dispozitivele care au instalat aplicația.
+
+Imagini Pământ: NASA (din pachetul npm `three-globe`).

@@ -25,17 +25,21 @@
   const SPEEDS = [120, 600, 2400];
   const clock = { mode: "live", t0: 0, real0: 0, speed: 1 };
   if (params.get("t")) setSim(Date.parse(params.get("t")), +params.get("viteza") || 1);
+  // în noaptea zborului pagina pornește accelerat, ca sania să se vadă în mișcare (?live=1 sau butonul Live pentru ora reală)
+  else if (params.get("live") !== "1" && Date.now() > S.depart && Date.now() < S.back) { setSim(Date.now(), SPEEDS[0]); clock.auto = true; }
   function setSim(t, speed) { clock.mode = "sim"; clock.t0 = t; clock.real0 = performance.now(); clock.speed = speed; updateModeUI(); }
-  function setLive() { clock.mode = "live"; updateModeUI(); }
+  function setLive() { clock.auto = false; clock.mode = "live"; updateModeUI(); }
   function now() { return clock.mode === "sim" ? clock.t0 + (performance.now() - clock.real0) * clock.speed : Date.now(); }
   function cycleSim() {
-    if (clock.mode !== "sim") return setSim(S.depart - 3 * 60e3, SPEEDS[1]);
+    // în noaptea zborului, simularea pornește de unde e Moșul acum
+    if (clock.mode !== "sim") { const n = Date.now(); return n > S.depart && n < S.back ? setSim(n, SPEEDS[0]) : setSim(S.depart - 3 * 60e3, SPEEDS[1]); }
     const t = now(); const i = SPEEDS.indexOf(clock.speed);
     setSim(t, SPEEDS[(i + 1) % SPEEDS.length]);
   }
   function updateModeUI() {
     const sim = clock.mode === "sim";
     $("modeTag").hidden = !sim;
+    document.body.classList.toggle("sim", sim);
     $("modeTag").textContent = sim ? `SIMULARE ×${clock.speed}` : "";
     $("btnSim").textContent = sim ? `⏩ ×${SPEEDS[(SPEEDS.indexOf(clock.speed) + 1) % SPEEDS.length]}` : "▶ Simulare";
     $("btnLive").classList.toggle("on", !sim);
@@ -120,6 +124,8 @@
   let rot = [0, -62], layerKey = "", lastLayerT = 0;
   let snowOn = params.get("zapada") !== "0";
   const sleighEl = $("sleigh"), panel = $("panel");
+  // camera de urmărire: aproape de sanie (implicit) sau tot globul
+  let follow = params.get("urmarire") !== "0", camZoom = follow ? 2 : 1;
 
   function resize() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -150,10 +156,12 @@
     const g = lctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     const R = projection.scale();
     const p = d3.geoPath(projection, g);
-    // atmosferă
+    const satellite = HQ.earthReady;
+    // atmosferă (doar în afara discului)
     const atm = g.createRadialGradient(cx, cy, R * 0.95, cx, cy, R * 1.18);
     atm.addColorStop(0, "rgba(120,180,255,0.55)"); atm.addColorStop(1, "rgba(120,180,255,0)");
-    g.fillStyle = atm; g.beginPath(); g.arc(cx, cy, R * 1.18, 0, 7); g.fill();
+    g.fillStyle = atm; g.beginPath(); g.arc(cx, cy, R * 1.18, 0, 7); g.moveTo(cx + R, cy); g.arc(cx, cy, R, 2 * Math.PI, 0, true); g.fill();
+    if (!satellite) {
     // ocean
     const oc = g.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
     oc.addColorStop(0, "#2a6fb8"); oc.addColorStop(0.6, "#154a8a"); oc.addColorStop(1, "#0a2652");
@@ -162,12 +170,13 @@
     // uscat
     g.fillStyle = "#3f8a5c"; g.beginPath(); p(land); g.fill();
     g.strokeStyle = "rgba(230,255,235,0.55)"; g.lineWidth = 0.8; g.stroke();
-    g.strokeStyle = "rgba(255,255,255,0.33)"; g.lineWidth = 0.7; g.beginPath(); p(borders); g.stroke();
     // noaptea
     const [slon, slat] = sunAt(t);
     const anti = [slon + 180, -slat];
         g.fillStyle = "rgba(3,8,30,0.055)";
     for (let r = 90; r >= 64; r -= 2) { g.beginPath(); p(d3.geoCircle().center(anti).radius(r)()); g.fill(); }
+    }
+    g.strokeStyle = "rgba(255,255,255,0.28)"; g.lineWidth = 0.7; g.beginPath(); p(borders); g.stroke();
     // margine
     const rim = g.createRadialGradient(cx, cy, R * 0.75, cx, cy, R);
     rim.addColorStop(0, "rgba(0,0,0,0)"); rim.addColorStop(1, "rgba(0,0,20,0.45)");
@@ -255,23 +264,67 @@
     setText("clock", `🕒 ${tfFull.format(t)}`);
   }
 
+  // ---------- Cadouri ----------
+  const gifts = [], GIFT_COLORS = [["#2f9e5b", "#ffd34d"], ["#2a6fdb", "#ff4d6d"], ["#a855f7", "#ffffff"], ["#e0243a", "#ffe58a"]];
+  let giftK = -1, giftWait = 0;
+  function dropGift(city, sw, shh, delay) {
+    const [body, ribbon] = GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)];
+    const x = sleighPos[0] + sw * (facingRight ? 0.18 : 0.82), y = sleighPos[1] + shh * 0.7;
+    const [px, py] = projection([city.lon, city.lat]);
+    gifts.push({ ox: x - px, oy: y - py, city, age: delay, size: Math.max(14, sw * 0.06) * (0.8 + Math.random() * 0.5), jx: (Math.random() - 0.5) * 30, spin: (Math.random() - 0.5) * 6, body, ribbon });
+    if (gifts.length > 60) gifts.shift();
+  }
+  function drawGifts(dt, visible) {
+    for (let i = gifts.length - 1; i >= 0; i--) {
+      const g = gifts[i]; g.age += dt;
+      const u = g.age / 1.5;
+      if (u < 0) continue;
+      if (u >= 1.4 || !visible(g.city.lon, g.city.lat)) { gifts.splice(i, 1); continue; }
+      const [tx, ty] = projection([g.city.lon, g.city.lat]);
+      if (u >= 1) { // a ajuns: o mică steluță
+        const v = (u - 1) / 0.4;
+        ctx.strokeStyle = `rgba(255,235,150,${1 - v})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(tx + g.jx * 0.3, ty, 3 + v * 14, 0, 7); ctx.stroke();
+        continue;
+      }
+      const x = tx + g.ox + (g.jx * 0.3 - g.ox) * u, y = ty + g.oy * (1 - u * u) - Math.sin(Math.PI * u) * 25;
+      const s = g.size * (1 - u * 0.25);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(g.spin * u);
+      ctx.fillStyle = g.body; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2; ctx.strokeRect(-s / 2, -s / 2, s, s);
+      ctx.fillStyle = g.ribbon; ctx.fillRect(-s / 10, -s / 2, s / 5, s); ctx.fillRect(-s / 2, -s / 10, s, s / 5);
+      ctx.restore();
+    }
+  }
+
   // ---------- Bucla de desenare ----------
   let lastFrame = performance.now(), facingRight = false, sleighPos = null;
   function frame(nowPerf) {
     const dt = Math.min(0.1, (nowPerf - lastFrame) / 1000); lastFrame = nowPerf;
+    if (clock.auto && now() >= S.back) { clock.t0 = Date.now(); clock.real0 = performance.now(); } // reia de la ora reală
     const t = now();
     const st = stateAt(t);
 
     // rotația globului urmărește sania
-    const tl = -st.lon, tp = -Math.max(-50, Math.min(62, st.lat));
-    const kk = 1 - Math.exp(-dt * 2.2);
+    // în urmărire, camera încadrează tot zborul, iar sania îl străbate
+    const leg = follow && (st.phase === "fly" || st.phase === "visit") ? [[P[st.k].lon, P[st.k].lat], [st.next.lon, st.next.lat]] : null;
+    const [flon, flat] = leg ? d3.geoInterpolate(leg[0], leg[1])(0.5) : [st.lon, st.lat];
+    const maxS = follow ? -75 : -50, maxN = follow ? 75 : 62;
+    const tl = -flon, tp = -Math.max(maxS, Math.min(maxN, flat));
+    const kk = 1 - Math.exp(-dt * (follow ? 4 : 2.2));
     let dl = ((tl - rot[0] + 540) % 360) - 180;
     rot[0] += dl * kk; rot[1] += (tp - rot[1]) * kk;
-    projection.rotate([rot[0], rot[1]]).scale(baseR * zoom).translate([cx, cy]);
+    // zoom după lungimea zborului: aproape pentru salturi scurte, departe pentru cele lungi
+    let camTarget = 1;
+    if (leg) camTarget = Math.max(1, Math.min(6, 1.15 / Math.max(0.01, d3.geoDistance(leg[0], leg[1]))));
+    else if (follow && st.phase === "pre") camTarget = 1.4;
+    camZoom += (camTarget - camZoom) * (1 - Math.exp(-dt * 1.5));
+    const scale = baseR * zoom * camZoom;
+    projection.rotate([rot[0], rot[1]]).scale(scale).translate([cx, cy]);
 
-    const key = `${rot[0].toFixed(2)}|${rot[1].toFixed(2)}|${zoom}|${W}x${H}`;
+    const key = `${rot[0].toFixed(2)}|${rot[1].toFixed(2)}|${scale.toFixed(0)}|${W}x${H}|${HQ.earthReady}`;
     if (key !== layerKey || Math.abs(t - lastLayerT) > 60e3) { renderLayer(t); layerKey = key; lastLayerT = t; }
 
+    HQ.drawEarth({ W, H, DPR, cx, cy, R: scale, rot, sun: sunAt(t) });
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(layer, 0, 0, W, H);
@@ -341,10 +394,10 @@
     } else facingRight = false;
 
     // sania: deasupra punctului
-    const sw = Math.max(230, Math.min(600, Math.min(W, H) * 0.4));
+    const sw = Math.max(150, Math.min(300, Math.min(W, H) * 0.24));
     const shh = sw * 240 / 640;
-    const target = [sx - sw / 2, sy - shh - 18];
-    sleighPos = sleighPos ? [sleighPos[0] + (target[0] - sleighPos[0]) * Math.min(1, dt * 8), sleighPos[1] + (target[1] - sleighPos[1]) * Math.min(1, dt * 8)] : target;
+    const target = [sx - sw * (facingRight ? 0.22 : 0.78), sy - shh * 0.86];
+    sleighPos = sleighPos ? [sleighPos[0] + (target[0] - sleighPos[0]) * Math.min(1, dt * 14), sleighPos[1] + (target[1] - sleighPos[1]) * Math.min(1, dt * 14)] : target;
     sleighEl.style.width = sw + "px";
     sleighEl.style.transform = `translate(${sleighPos[0]}px, ${sleighPos[1]}px)`;
     sleighEl.classList.toggle("right", facingRight);
@@ -362,6 +415,14 @@
     }
     if (sparks.length > 400) sparks.splice(0, sparks.length - 400);
 
+    // cadourile care cad din sanie în oraș
+    if (st.phase === "visit" || (st.phase === "fly" && st.k !== giftK && !st.from.pole)) {
+      const city = st.phase === "visit" ? st.at : st.from;
+      if (st.k !== giftK) { giftK = st.k; for (let i = 0; i < 4; i++) dropGift(city, sw, shh, -i * 0.12); giftWait = 0.25; }
+      else if ((giftWait -= dt) <= 0) { dropGift(city, sw, shh, 0); giftWait = 0.25; }
+    }
+    drawGifts(dt, visible);
+
     // zăpadă
     if (snowOn) {
       ctx.fillStyle = "rgba(255,255,255,0.8)";
@@ -373,12 +434,15 @@
     }
 
     updatePanel(st, t);
+    HQ.update(st, t, S.stops, nowPerf);
     requestAnimationFrame(frame);
   }
 
   // ---------- Controale ----------
   $("btnLive").onclick = setLive;
   $("btnSim").onclick = cycleSim;
+  $("btnFollow").onclick = () => { follow = !follow; zoom = 1; $("btnFollow").classList.toggle("on", follow); };
+  $("btnFollow").classList.toggle("on", follow);
   $("btnZoomIn").onclick = () => { zoom = Math.min(5, zoom * 1.35); };
   $("btnZoomOut").onclick = () => { zoom = Math.max(0.6, zoom / 1.35); };
   $("btnSnow").onclick = () => { snowOn = !snowOn; $("btnSnow").classList.toggle("on", snowOn); };
@@ -394,6 +458,7 @@
     if (k === "f") toggleFull(); else if (k === "s") cycleSim(); else if (k === "l") setLive();
     else if (k === "+" || k === "=") $("btnZoomIn").onclick(); else if (k === "-") $("btnZoomOut").onclick();
     else if (k === "z") $("btnSnow").onclick();
+    else if (k === "u") $("btnFollow").onclick();
   });
   // ascunde butoanele când mouse-ul stă
   let idleT;
