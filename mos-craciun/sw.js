@@ -1,9 +1,9 @@
 // Service worker: aplicația merge și fără internet după prima deschidere.
-const CACHE = "mos-craciun-v5";
+const CACHE = "mos-craciun-v6";
 const ASSETS = [
   "./", "./index.html", "./style.css", "./app.js", "./route.js", "./hq.js", "./data/earth-day.jpg", "./data/earth-night.jpg",
   "./lib/d3.min.js", "./lib/topojson-client.min.js", "./data/countries-50m.json",
-  "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-180.png",
+  "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-180.png", "./img/steve.jpg", "./img/steve-mic.jpg",
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

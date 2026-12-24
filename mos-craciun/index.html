@@ -24,6 +24,7 @@
   <div id="sleigh" aria-hidden="true">
     <div class="flip">
       <div class="bob">
+        <img id="steveRide" src="img/steve-mic.jpg" alt="" hidden>
         <svg id="sleighSvg" viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="sleighRed" x1="0" y1="0" x2="0" y2="1">
@@ -177,6 +178,24 @@
   </div>
   <ol id="radio" aria-live="polite"></ol>
 
+  <!-- Scrisoarea de la Moș pentru Petru (apare a doua zi la 05:00) -->
+  <div id="letter" hidden>
+    <div class="paper">
+      <figure>
+        <img src="img/steve.jpg" alt="Spiridușul Steve">
+        <figcaption>Steve, gata de drum spre Polul Nord</figcaption>
+      </figure>
+      <div class="text">
+        <h2>Dragă Petru,</h2>
+        <p>Mulțumesc că ai fost un băiat atât de cuminte anul acesta! Azi-noapte am trecut pe la voi și ți-am lăsat cadoul sub brad. 🎁</p>
+        <p>Spiridușul <b>Steve</b> a avut grijă de tine tot decembrie și mi-a povestit numai lucruri frumoase despre tine. Când am plecat de la voi, l-am luat cu mine în sanie. Acum este înapoi la <b>Polul Nord</b>, unde se odihnește și îi ajută pe reni.</p>
+        <p>Steve îți transmite că o să-i fie tare dor de tine și că se întoarce anul viitor!</p>
+        <p class="sign">Cu mult drag,<br><b>Moș Crăciun</b> 🎅</p>
+        <button id="letterClose">Închide scrisoarea</button>
+      </div>
+    </div>
+  </div>
+
   <footer id="bar">
     <div id="progress"><div id="progressFill"></div><div id="homeMark" title="Acasă"></div></div>
     <div id="controls">
@@ -189,6 +208,7 @@
       <button id="btnZoomOut" title="Micșorează (-)">－</button>
       <button id="btnZoomIn" title="Mărește (+)">＋</button>
       <button id="btnSnow" title="Zăpadă (Z)">❄</button>
+      <button id="btnLetter" title="Scrisoarea lui Petru">✉</button>
       <button id="btnFull" title="Ecran complet (F)">⛶</button>
     </div>
   </footer>

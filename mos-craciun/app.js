@@ -22,11 +22,12 @@
   $("subtitle").textContent = `Ajunul Crăciunului ${year} · acasă: ${home.name}`;
 
   // ---------- Ceasul (live sau simulare) ----------
+  let letterShown = false;
   const SPEEDS = [120, 600, 2400];
   const clock = { mode: "live", t0: 0, real0: 0, speed: 1, hold: 0, k: null };
   const PAUSE = 7000; // cât stă Moșul la fiecare oprire în simulare (ms reale)
   if (params.get("t")) setSim(Date.parse(params.get("t")), +params.get("viteza") || 1);
-  function setSim(t, speed) { clock.mode = "sim"; clock.hold = 0; clock.k = null; clock.t0 = t; clock.real0 = performance.now(); clock.speed = speed; updateModeUI(); }
+  function setSim(t, speed) { if (t < home.t + 5 * 3600e3) { letterShown = false; const l = document.getElementById("letter"); if (l) l.hidden = true; } clock.mode = "sim"; clock.hold = 0; clock.k = null; clock.t0 = t; clock.real0 = performance.now(); clock.speed = speed; updateModeUI(); }
   function setLive() { clock.hold = 0; clock.k = null; clock.mode = "live"; updateModeUI(); }
   function now() {
     if (clock.mode !== "sim") return Date.now();
@@ -259,7 +260,7 @@
     const homeT = params.get("t") ? t : Date.now();
     const homeHtml = homeT < home.t
       ? `<span class="small">🏠 Ajunge la ${home.name} peste (timp real)</span><b>${dur(home.t - homeT)}</b><span class="small">la ora ${tf.format(home.t)} (${home.country})</span>`
-      : `<span class="small">🏠 ${home.name}</span><b>A trecut pe la noi la ${tf.format(home.t)}! 🎁</span>`;
+      : `<span class="small">🏠 ${home.name}</span><b>A trecut pe la noi la ${tf.format(home.t)}! 🎁</b><span class="small">L-a luat pe spiridușul Steve cu el în sanie 🧝</span>`;
     if (hEl._h !== homeHtml) { hEl.innerHTML = homeHtml; hEl._h = homeHtml; }
     // ultimele opriri
     const doneK = st.phase === "pre" ? 0 : st.k;
@@ -459,6 +460,11 @@
       }
     }
 
+    // Steve în sanie după ce Moșul trece pe la noi; scrisoarea la 05:00
+    $("steveRide").hidden = !(t >= home.t);
+    const letterTime = home.t + 5 * 3600e3;
+    if (t >= letterTime && !letterShown) { letterShown = true; $("letter").hidden = false; }
+
     updatePanel(st, t);
     HQ.update(st, t, S.stops, nowPerf);
     requestAnimationFrame(frame);
@@ -474,6 +480,8 @@
   $("btnSnow").onclick = () => { snowOn = !snowOn; $("btnSnow").classList.toggle("on", snowOn); };
   $("btnSnow").classList.toggle("on", snowOn);
   $("btnFull").onclick = toggleFull;
+  $("letterClose").onclick = () => { $("letter").hidden = true; };
+  $("btnLetter").onclick = () => { $("letter").hidden = !$("letter").hidden; };
   function toggleFull() {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
     else document.exitFullscreen?.();
