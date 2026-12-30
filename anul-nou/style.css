@@ -1,0 +1,67 @@
+@font-face { font-family: "Big Shoulders"; font-weight: 800; font-display: swap; src: url(fonts/bs-latin.woff2) format("woff2"); }
+@font-face { font-family: "Big Shoulders"; font-weight: 800; font-display: swap; src: url(fonts/bs-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-024F, U+1E00-1EFF; }
+
+:root { --night: #160a26; --cream: #fff1d2; --yellow: #ffc914; --field: var(--night); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--night); }
+body { color: var(--cream); font: 800 20px/1 "Big Shoulders", Impact, "Arial Narrow", sans-serif;
+  background: var(--field); -webkit-user-select: none; user-select: none; }
+[hidden] { display: none !important; }
+
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; display: none; }
+main { position: fixed; inset: 0; }
+section { display: none; position: absolute; inset: 0; }
+body[data-phase=wait] #wait, body[data-phase=final] #final, body[data-phase=party] #party { display: flex; }
+body[data-phase=party] #sky { display: block; }
+
+/* Așteptare */
+#wait { flex-direction: column; justify-content: center; align-items: center; gap: 3vh; padding: 3vh 4vw 13vh; }
+h1 { font-size: clamp(26px, 6vmin, 84px); font-weight: 800; }
+#units { display: flex; gap: 3.5vw; --n: min(23vw, 58vh); }
+.unit { text-align: center; }
+.unit b { display: block; font-size: var(--n); line-height: .86; white-space: nowrap; }
+.unit b i { display: inline-block; width: .46em; text-align: center; font-style: normal; }
+.unit span { display: block; margin-top: 1.5vh; font-size: clamp(20px, 4.6vmin, 60px); }
+.sec { color: var(--yellow); }
+#units.nodays { --n: min(29vw, 62vh); }
+#units.nodays .unit:first-child { display: none; }
+
+@media (orientation: portrait) {
+  #wait { align-items: stretch; padding: calc(4vh + env(safe-area-inset-top)) 8vw calc(20vh + env(safe-area-inset-bottom)); }
+  #units, #units.nodays { flex-direction: column; gap: 1.6vh; --n: min(17vh, 44vw); }
+  #units.nodays { --n: min(22vh, 50vw); }
+  .unit { display: flex; align-items: baseline; gap: 5vw; }
+  .unit span { margin: 0; font-size: clamp(24px, 9vw, 72px); }
+}
+
+/* Ultimele 15 secunde: câte o culoare plină pe secundă */
+#final { color: var(--night); align-items: center; justify-content: center; }
+#big { font-size: min(100vh, 92vw); line-height: .8; padding-bottom: 5vh; }
+#big.hit { animation: hit .32s cubic-bezier(.2, .9, .3, 1); }
+@keyframes hit { from { transform: scale(1.14); } }
+#ticks { position: absolute; left: 0; right: 0; bottom: 0; height: 5vh; display: flex; gap: 4px; }
+#ticks i { flex: 1; background: var(--night); }
+#ticks i.off { background: transparent; }
+
+/* Miezul nopții */
+#party { flex-direction: column; align-items: center; justify-content: center; gap: 5vh; padding-bottom: 8vh; text-align: center; }
+#wish { font-size: min(15vw, 26vh); }
+#year { font-size: min(40vw, 50vh); line-height: .84; color: var(--yellow); }
+
+/* Butoane */
+#controls { position: fixed; left: 0; right: 0; bottom: calc(2.5vh + env(safe-area-inset-bottom)); padding: 0 16px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; transition: opacity .3s; }
+button { font: inherit; min-height: 48px; padding: 0 20px; border-radius: 6px; cursor: pointer;
+  color: var(--cream); background: #2c1a45; border: 0; letter-spacing: .02em; }
+button:hover { background: #3d2660; }
+button.main { background: var(--yellow); color: var(--night); }
+button.main:hover { background: #ffdb5c; }
+button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+#back { display: none; }
+body.demo[data-phase=party] #back { display: block; }
+body[data-phase=final] #controls, body.tv #controls { display: none; }
+body.idle { cursor: none; }
+body.idle #controls:not(:focus-within) { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) { #big.hit { animation: none; } #controls { transition: none; } }

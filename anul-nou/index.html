@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Numărătoarea de Anul Nou</title>
+  <meta name="description" content="Numărătoare inversă până la Anul Nou, cu ultimele 15 secunde pe tot ecranul și artificii la miezul nopții.">
+  <meta name="theme-color" content="#160a26">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Anul Nou">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preload" href="fonts/bs-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-phase="wait">
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <main>
+    <section id="wait">
+      <h1>Până în <span id="nextYear"></span> mai sunt</h1>
+      <div id="units" role="timer">
+        <div class="unit"><b id="d"></b><span id="dl"></span></div>
+        <div class="unit"><b id="h"></b><span id="hl"></span></div>
+        <div class="unit"><b id="m"></b><span id="ml"></span></div>
+        <div class="unit sec"><b id="s"></b><span id="sl"></span></div>
+      </div>
+    </section>
+
+    <section id="final">
+      <div id="big"></div>
+      <div id="ticks" aria-hidden="true"></div>
+    </section>
+
+    <section id="party" role="status">
+      <p id="wish"></p>
+      <p id="year"></p>
+    </section>
+  </main>
+
+  <nav id="controls">
+    <button id="start" class="main">Pornește de la 15</button>
+    <button id="back">Înapoi la ceas</button>
+    <button id="sound" aria-pressed="false">Sunet oprit</button>
+    <button id="full">Ecran complet</button>
+    <button id="cast" hidden>Trimite pe TV</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
